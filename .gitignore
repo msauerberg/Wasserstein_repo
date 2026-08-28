@@ -6,11 +6,38 @@ dist/
 wheels/
 *.egg-info
 
+# uv / project environment (intentionally not tracked)
+.python-version
+pyproject.toml
+uv.lock
+
 # Virtual environments
 .venv
 
 # env
 .env
 
-#data
+# data
 data
+
+# analysis output (regenerate with the scripts in src/)
+results
+
+# LaTeX build products (Paper_main.bbl is kept: journals want it)
+latex/*.aux
+latex/*.log
+latex/*.blg
+latex/*.out
+latex/*.synctex.gz
+
+.claude
+
+blog
+
+latex
+
+plots
+
+src
+
+old
