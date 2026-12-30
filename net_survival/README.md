@@ -1,65 +1,73 @@
-# The Wasserstein Distance for Mortality Comparisons
+# The Wasserstein distance for mortality comparisons
 
-Code and manuscript for *The Wasserstein Distance for Mortality Comparisons:
-Absolute versus Net Differences in Survival* (Markus Sauerberg).
+Code for the paper *The Wasserstein distance for mortality comparisons:
+Absolute versus net differences in survival* by Markus Sauerberg. A preprint is
+available at <https://arxiv.org/abs/2608.27120>.
 
-The paper is [latex/wasserstein_mortality.tex](latex/wasserstein_mortality.tex).
-Every number and figure in it comes from the scripts below.
+The code calculates the Wasserstein distance between age-at-death distributions,
+compares it with the gap in life expectancy at birth, and decomposes both by age
+and cause of death.
 
-## Reproduce the paper
+## How to run the code
 
-Requires [uv](https://docs.astral.sh/uv/) and a free account at the
-[Human Mortality Database](https://www.mortality.org).
+You need Python 3.14 or newer, [uv](https://docs.astral.sh/uv/) and a free
+account at the [Human Mortality Database](https://www.mortality.org) (HMD).
+Run all commands in this folder.
 
 ```bash
 uv sync                                     # 1. install the Python packages
-cp .env.example .env                        # 2. enter your HMD login in .env
-uv run python scripts/download_data.py      #    download, about 60 MB compressed
-uv run python scripts/compute_results.py    # 3. results/*.csv, about 2 minutes
-uv run python scripts/make_all_figures.py   # 4. latex/figures_final/*.png
-uv run python scripts/check_numbers.py      # 5. compare the paper with results/
-cd latex && latexmk -pdf wasserstein_mortality.tex
+cp .env.example .env                        # 2. then enter your HMD login in .env
+uv run python scripts/download_data.py      # 3. download the HMD data to data/
+uv run python scripts/compute_results.py    # 4. calculate all results, about 2 minutes
+uv run python scripts/make_vypr_figures.py  # 5. draw the figures of the paper
 ```
 
-Step 5 reads the numbers out of the `.tex` file and exits with an error if one of
-them does not match the results.
+The results are saved as CSV files in `results/`, the figures as EPS and PDF files
+in `VYPR/figures/`.
 
-**Cause-of-death data** (Appendix E) have no download API. Get the
-files for France and the United States by hand from
-<https://mortality.org/Data/HCD> and put them in `data/`:
-`FRATNP_d_short_idr.csv`, `FRATNP_e.csv`, `USA_d_short_idr.csv`, `USA_e.csv`.
+`scripts/make_all_figures.py` draws a second version of the figures as PNG files in
+`latex/figures_final/`. The data are the same, but Figure 4 has an older layout.
 
-The HMD is revised regularly. A new download can change the last digits; step 5
-shows which numbers are affected.
+**Cause-of-death data.** The data for France and the United States cannot be
+downloaded by the script. Please download them from
+<https://www.mortality.org/Data/HCD> and save them in `data/` as
+`FRATNP_d_short_idr.csv`, `FRATNP_e.csv`, `USA_d_short_idr.csv` and `USA_e.csv`.
 
-## Contents
+**Data are not included.** The HMD does not allow its data to be redistributed. It
+is also revised regularly, so a new download can lead to small differences from the
+numbers in the paper.
+
+## Where to find the results of the paper
+
+| In the paper | File in `results/` | Figure script |
+|---|---|---|
+| Figure 1 | calculated in the figure script | `figure1_mechanism.py` |
+| Tables 1 and 2 | `period_comparison_summary.csv` | |
+| Figures 2 and 3 | `period_cross_country.csv` | `figure2_crossing_profile.py`, `figure3_penalty.py` |
+| Tables 3, 4 and 5 | `signed_examples.csv` | |
+| Figure 4 | `signed_examples_by_age.csv`, `signed_crossing_by_age.csv` | `figure4_signed_le.py` |
+| Table S.1, Figure S.1 | `period_framework_summary.csv` and the other `period_*.csv` files | `figureC1_crossing_share.py` |
+| Figure S.2 | `period_cross_country.csv` | `figureD1_other_measures.py` |
+| Figure S.3 | `2d_*.csv` | `figureE1_causes.py` |
+| Table S.2 | `signed_causes.csv` | |
+
+The figure scripts in the last column draw the PNG version.
+`make_vypr_figures.py` contains the version used in the paper. The masses of the
+advantage regimes and the measures $\Lambda$ and $\Psi$ in Table 3 are calculated
+with `compare_pair()` and `advantage_segments()` in `src/lifetable.py`.
+
+## Folders
 
 | Path | Contents |
 |---|---|
-| `src/lifetable.py` | Life tables, crossings, $W_1$, $\Lambda$, $\Psi$ |
-| `src/signed_le.py` | Sign-weighted life expectancy: exact decomposition of $W_1$ and $\Delta e_0$ by age and cause; signed life disparity |
+| `src/lifetable.py` | Life tables, crossings, $W_1$, $\Lambda$, $\Psi$, outsurvival statistic |
+| `src/signed_le.py` | Sign-weighted life expectancy, decomposition by age and cause of death, signed life disparity |
 | `src/analysis_1d_period.py` | Crossings and the three population models |
-| `src/analysis_signed_le.py` | Decompositions of country pairs, by age and by cause of death; signed life disparity |
+| `src/analysis_signed_le.py` | Decomposition of all country pairs |
 | `src/analysis_2d.py` | Two-dimensional distance over age and cause of death |
-| `src/hmd_download.py` | HMD download and loaders |
-| `scripts/` | Entry points and one script per figure |
-| `R_version/` | Independent replication in R, see its [README](R_version/README.md) |
-| `latex/` | Manuscript, bibliography, figures |
-| `VYPR/` | Submission to the Vienna Yearbook of Population Research: anonymised manuscript, supplementary material, cover page. Edited separately from `latex/`; its figures are drawn by `scripts/make_vypr_figures.py`. Compile `manuscript.tex` before `supplementary_material.tex` |
-| `data/`, `results/` | Inputs and computed tables, not under version control |
+| `src/hmd_download.py` | Download and reading of the HMD data |
+| `scripts/` | Scripts to run the analysis and draw the figures |
+| `R_version/` | Replication in R, see its [README](R_version/README.md) |
 
-`python src/lifetable.py` and `python src/signed_le.py` run the self-tests.
-
-## Where each result comes from
-
-| In the paper | Computed by | Drawn or printed by |
-|---|---|---|
-| Figure 1 | `src/lifetable.py` | `figure1_mechanism.py` |
-| Table 3 | `src/lifetable.py` | `check_numbers.py --verbose` |
-| Tables 1 and 2, Figures 2 and 3 | `src/analysis_1d_period.py` | `figure2_crossing_profile.py`, `figure3_penalty.py` |
-| Table 4, Figure 4 | `src/analysis_signed_le.py` | `figure4_signed_le.py` |
-| Table 5 | `src/analysis_signed_le.py` | `check_numbers.py --verbose` |
-| Table C1, Figure C1 | `src/analysis_1d_period.py` | `figureC1_crossing_share.py` |
-| Figure D1 | `src/lifetable.py` | `figureD1_other_measures.py` |
-| Figure E1 | `src/analysis_2d.py` | `figureE1_causes.py` |
-| Table E1 | `src/analysis_signed_le.py` | |
+To test the functions, run `uv run python src/lifetable.py` and
+`uv run python src/signed_le.py`.
