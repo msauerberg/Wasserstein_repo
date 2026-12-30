@@ -10,7 +10,7 @@ and Psi.
 
 Run::
 
-    python src/final/figure1_mechanism.py
+    python scripts/figure1_mechanism.py
 """
 
 from __future__ import annotations

@@ -11,7 +11,7 @@ ages and under the counterfactual of no mortality below age 30.
 
 Run::
 
-    python src/final/figure2_crossing_profile.py
+    python scripts/figure2_crossing_profile.py
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Download every input the final manuscript needs from the HMD.
+"""Download every input the paper needs from the HMD.
 
 Fetches, for all Human Mortality Database populations:
 
@@ -14,7 +14,7 @@ logic lives there and is not duplicated here.
 
 Cause-of-death data are NOT downloaded here
 -------------------------------------------
-The two-dimensional extension (Figure 6) uses cause-of-death counts from the
+The two-dimensional extension (Figure E1 and Table E1) uses cause-of-death counts from the
 Human Cause-of-Death Database, which offers no download API and requires its own
 registration.  Fetch them by hand:
 
@@ -22,7 +22,7 @@ registration.  Fetch them by hand:
     2. Download the cause-of-death files for France and the United States.
     3. Put the CSV files in  data/
 
-``figure6_causes.py`` reports exactly what it looked for if they are absent.
+``figureE1_causes.py`` reports exactly what it looked for if they are absent.
 
 Credentials
 -----------
@@ -33,9 +33,9 @@ An HMD account is required.  Put it in a ``.env`` file at the repository root::
 
 Run::
 
-    python src/final/download_data.py
-    python src/final/download_data.py --check          # report what is cached
-    python src/final/download_data.py --what period    # one dataset only
+    python scripts/download_data.py
+    python scripts/download_data.py --check          # report what is cached
+    python scripts/download_data.py --what period    # one dataset only
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""Figure 6: the two-dimensional extension over age and cause of death.
+"""Figure E1: the two-dimensional extension over age and cause of death.
 
 France against the United States, 2015 to 2019.  Deaths are grouped into cancer,
 cardiovascular disease, external causes and a residual category, and the
@@ -19,7 +19,7 @@ touching anything.
 
 Run::
 
-    python src/final/figure6_causes.py
+    python scripts/figureE1_causes.py
 """
 
 from __future__ import annotations
@@ -85,14 +85,14 @@ def build(df, lambdas, path):
 
 def main() -> int:
     ps.apply()
-    paths.rule("FIGURE 6  age and cause of death, France against the USA")
+    paths.rule("FIGURE E1  age and cause of death, France against the USA")
     try:
         df = paths.result("2d_pairs_all_cause.csv")
     except SystemExit:
         print("  The two-dimensional results are missing, which normally means")
         print("  the cause-of-death input has not been downloaded.")
         print(f"  Get it by hand from {HCD_URL} and put the CSV files in")
-        print(f"  {paths.DATA}, then run  {paths.cmd('compute_results.py')}")
+        print(f"  {paths.DATA}, then run  python scripts/compute_results.py")
         return 1
 
     df = df[df["framework"] == "life table"]
@@ -111,7 +111,7 @@ def main() -> int:
         one, two = sub["W1"].mean(), sub[f"W2d_lambda{top:g}"].mean()
         print(f"  {sex:6s} mean 1D {one:.3f} y   mean 2D (lambda={top:g}) "
               f"{two:.3f} y   increment {two - one:+.3f} y ({100 * (two / one - 1):+.1f}%)")
-    build(df, lambdas, paths.FIGURES / "figure6_causes.png")
+    build(df, lambdas, paths.FIGURES / "figureE1_causes.png")
     return 0
 
 

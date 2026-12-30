@@ -1,4 +1,4 @@
-"""Figure 4: W1 against two established dissimilarity measures.
+"""Figure D1: W1 against two established dissimilarity measures.
 
 Panel (a) the non-overlap index against W1, with the pure-shift approximation
 (1 - J) ~ 2 p(M) W1 / (1 + ...) shown for reference; panel (b) the same
@@ -10,7 +10,7 @@ neither is in years nor reduces to a difference in means.
 
 Run::
 
-    python src/final/figure4_other_measures.py
+    python scripts/figureD1_other_measures.py
 """
 
 from __future__ import annotations
@@ -88,7 +88,7 @@ def build(df, path):
 
 def main() -> int:
     ps.apply()
-    paths.rule("FIGURE 4  W1 against the non-overlap index and KL divergence")
+    paths.rule("FIGURE D1  W1 against the non-overlap index and KL divergence")
     df = paths.result("period_cross_country.csv")
     df = df.merge(modal_density(), on=["Country_A", "Sex", "Year"], how="left")
     # First-order expansion of 1 - J in a pure location shift of size W1.
@@ -104,7 +104,7 @@ def main() -> int:
     print(f"  pure-shift approximation: mean error "
           f"{df['approx_error'].mean():+.4f}, mean |error| "
           f"{df['approx_error'].abs().mean():.4f}")
-    build(df, paths.FIGURES / "figure4_other_measures.png")
+    build(df, paths.FIGURES / "figureD1_other_measures.png")
     return 0
 
 

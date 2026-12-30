@@ -1,6 +1,6 @@
 ## Life-table maths, survivorship crossovers Z(x), and the W1 / e0 identity.
 ##
-## The R counterpart of lib/lifetable.py.  Nothing here touches the file system
+## The R counterpart of src/lifetable.py.  Nothing here touches the file system
 ## or a graphics device.
 ##
 ## Notation
@@ -43,8 +43,7 @@ TAIL_FLOOR <- 1e-9
 ## published qx are rounded -- an ulp decides between Z(x) = 0 exactly and
 ## Z(x) = 1e-16, and so between no crossing and a crossing.  Accumulating in
 ## double keeps the R and the Python count of crossings identical rather than
-## different by a few hundredths of a percentage point.  See
-## comparison/NOTES.md.
+## different by a few hundredths of a percentage point.
 dcumprod <- function(x) {
   out <- numeric(length(x))
   running <- 1

@@ -1,14 +1,12 @@
-"""Build every figure of the final manuscript and print every number it quotes.
+"""Build every figure of the paper into ``latex/figures_final/``.
 
-Each figure has its own script; this runs them all in order and writes the PNGs
-to ``latex/figures_final/``.  Nothing here computes results -- the figures read
-the tables written by ``compute_results.py``, so a figure cannot disagree with a
-table.
+File numbers are the figure numbers of the paper.  The scripts read the tables
+written by ``compute_results.py``, so a figure cannot disagree with a table.
 
 Run::
 
-    python src/final/make_all_figures.py
-    python src/final/make_all_figures.py --only 2 A     # Figure 2 and the appendix
+    python scripts/make_all_figures.py
+    python scripts/make_all_figures.py --only 4 C1
 """
 
 from __future__ import annotations
@@ -22,10 +20,10 @@ SCRIPTS = {
     "1": "figure1_mechanism",
     "2": "figure2_crossing_profile",
     "3": "figure3_penalty",
-    "4": "figure4_other_measures",
-    "5": "figure5_decompositions",
-    "6": "figure6_causes",
-    "A": "appendix",
+    "4": "figure4_signed_le",
+    "C1": "figureC1_crossing_share",
+    "D1": "figureD1_other_measures",
+    "E1": "figureE1_causes",
 }
 
 
@@ -35,12 +33,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="build only these figures")
     args = parser.parse_args(argv)
 
-    failed = []
-    for key in (args.only or SCRIPTS):
-        module = importlib.import_module(SCRIPTS[key])
-        status = module.main()
-        if status:
-            failed.append(SCRIPTS[key])
+    failed = [SCRIPTS[key] for key in (args.only or SCRIPTS)
+              if importlib.import_module(SCRIPTS[key]).main()]
 
     paths.rule("Figures written")
     for png in sorted(paths.FIGURES.glob("*.png")):

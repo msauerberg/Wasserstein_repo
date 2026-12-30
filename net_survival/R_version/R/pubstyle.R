@@ -90,8 +90,13 @@ annotate_corner <- function(x, y, label, hjust = 0, vjust = 1, size = 10 / .pt,
 ## Write the figure and report the path, so runs are self-documenting.
 save_fig <- function(plot, path, width, height) {
   dir.create(dirname(path), showWarnings = FALSE, recursive = TRUE)
-  ragg::agg_png(path, width = width, height = height, units = "in",
-                res = DPI, background = "white")
+  if (requireNamespace("ragg", quietly = TRUE)) {
+    ragg::agg_png(path, width = width, height = height, units = "in",
+                  res = DPI, background = "white")
+  } else {
+    grDevices::png(path, width = width, height = height, units = "in",
+                   res = DPI, bg = "white", type = "cairo")
+  }
   print(plot)
   grDevices::dev.off()
   cat(sprintf("  figure -> %s\n", path))

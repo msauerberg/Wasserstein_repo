@@ -1,6 +1,6 @@
 ## One-dimensional Wasserstein analysis on HMD *period* life tables.
 ##
-## The R counterpart of lib/analysis_1d_period.py.  Compares all-cause
+## The R counterpart of src/analysis_1d_period.py.  Compares all-cause
 ## age-at-death distributions between populations and asks how far the
 ## Wasserstein-1 distance departs from the life-expectancy gap.  The two
 ## coincide exactly when the survivorship functions do not cross, so most of

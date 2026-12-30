@@ -1,6 +1,6 @@
 ## Reading the HMD tables that download_data.py cached under data/.
 ##
-## Mirrors the loader half of lib/hmd_download.py.  Nothing here downloads:
+## Mirrors the loader half of src/hmd_download.py.  Nothing here downloads:
 ## the Python script owns that, and this reads exactly the files it wrote, so
 ## the two versions cannot be looking at different data.
 

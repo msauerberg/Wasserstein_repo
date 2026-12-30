@@ -1,7 +1,7 @@
 ## Shared locations for the R replication.
 ##
-## Mirrors paths.py.  The R version lives in <bundle>/R_version and reads the
-## data that download_data.py wrote to <bundle>/data.  Everything it produces
+## Mirrors scripts/paths.py.  The R version lives in <repository>/R_version and reads the
+## data that download_data.py wrote to <repository>/data.  Everything it produces
 ## stays inside R_version/, so the Python results are never touched.
 
 r_root <- function() {
@@ -14,13 +14,11 @@ R_ROOT     <- r_root()
 BUNDLE     <- normalizePath(file.path(R_ROOT, ".."), winslash = "/", mustWork = TRUE)
 DATA       <- file.path(BUNDLE, "data")
 PY_RESULTS <- file.path(BUNDLE, "results")
-PY_FIGURES <- file.path(BUNDLE, "figures")
 
 RESULTS <- file.path(R_ROOT, "results")
 FIGURES <- file.path(R_ROOT, "figures")
-COMPARE <- file.path(R_ROOT, "comparison")
 
-for (d in c(RESULTS, FIGURES, COMPARE)) dir.create(d, showWarnings = FALSE)
+for (d in c(RESULTS, FIGURES)) dir.create(d, showWarnings = FALSE)
 
 PERIOD_FILE    <- file.path(DATA, "HMD_period_lifetables.csv.gz")
 DEATHS_FILE    <- file.path(DATA, "HMD_deaths.csv.gz")

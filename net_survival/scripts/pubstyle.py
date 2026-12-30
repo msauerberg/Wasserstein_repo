@@ -1,7 +1,6 @@
-"""One matplotlib style for every figure in the final manuscript.
+"""One matplotlib style for every figure in the paper.
 
-Publication settings, deliberately different from the exploratory style in
-``src/vizstyle.py``:
+Publication settings:
 
 * base font 12 pt, tick labels 11 pt, so labels stay legible when a
   6-inch-wide figure is printed in a journal column;

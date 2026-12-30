@@ -9,7 +9,7 @@ Also prints the quartile figures the manuscript quotes.
 
 Run::
 
-    python src/final/figure3_penalty.py
+    python scripts/figure3_penalty.py
 """
 
 from __future__ import annotations

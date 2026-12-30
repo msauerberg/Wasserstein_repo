@@ -1,4 +1,4 @@
-## Figure 4: W1 against two established dissimilarity measures.
+## Figure D1: W1 against two established dissimilarity measures.
 ##
 ## Panel (a) the non-overlap index against W1; panel (b) the error of the
 ## pure-shift approximation (1 - J) ~ 2 p(M) W1 / (1 + p(M) W1); panel (c) the
@@ -7,7 +7,7 @@
 ## The point is that both measures rank pairs of populations much as W1 does,
 ## while neither is in years nor reduces to a difference in means.
 ##
-##   Rscript figure4_other_measures.R
+##   Rscript figureD1_other_measures.R
 
 ## The modal density p(M) of each population's d(x), keyed for merging.
 modal_density <- function() {
@@ -21,7 +21,7 @@ modal_density <- function() {
 }
 
 
-figure4_build <- function(df, path) {
+figureD1_build <- function(df, path) {
   point <- thin(df)
 
   fmt_rr <- function(x, y) {
@@ -64,8 +64,8 @@ figure4_build <- function(df, path) {
 }
 
 
-figure4_main <- function() {
-  rule("FIGURE 4  W1 against the non-overlap index and KL divergence")
+figureD1_main <- function() {
+  rule("FIGURE D1  W1 against the non-overlap index and KL divergence")
   df <- result("period_cross_country.csv")
   md <- modal_density()
   df <- merge(df, md, by = c("Country_A", "Sex", "Year"), all.x = TRUE,
@@ -84,6 +84,6 @@ figure4_main <- function() {
   cat(sprintf("  pure-shift approximation: mean error %+.4f, mean |error| %.4f\n",
               mean(df$approx_error, na.rm = TRUE),
               mean(abs(df$approx_error), na.rm = TRUE)))
-  figure4_build(df, file.path(FIGURES, "figure4_other_measures.png"))
+  figureD1_build(df, file.path(FIGURES, "figureD1_other_measures.png"))
   invisible(0)
 }

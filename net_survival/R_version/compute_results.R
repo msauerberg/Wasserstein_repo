@@ -1,19 +1,19 @@
 #!/usr/bin/env Rscript
-## Compute every number the final manuscript reports, in R.
+## Compute every number the paper reports, in R.
 ##
 ## Runs the three comparisons (cross-country, sex gap, time trend), the three
-## frameworks (life table, observed population, constant birth), the two
-## decompositions, and the two-dimensional age-by-cause extension, then writes
+## frameworks (life table, observed population, constant birth), the sign-weighted
+## life expectancy decomposition, and the two-dimensional age-by-cause extension, then writes
 ## the result tables to R_version/results/.  The figure scripts read those
 ## tables; none of them recomputes anything, so a figure can never disagree
 ## with a table.
 ##
-## The data are the ones download_data.py cached under ../data, so the R and
+## The data are the ones scripts/download_data.py cached under ../data, so the R and
 ## the Python replication read byte-identical inputs.
 ##
 ## Run from the R_version directory:
 ##
-##   Rscript compute_results.R                 # everything, about 4 minutes
+##   Rscript compute_results.R                 # everything, about a minute
 ##   Rscript compute_results.R --skip 2d
 ##   Rscript compute_results.R --only period
 
@@ -25,8 +25,7 @@ source("R/paths.R")
 source("R/hmd_load.R")
 source("R/lifetable.R")
 source("R/analysis_period.R")
-source("functions_reference.R")     # the published W1 decomposition
-source("R/decomposition.R")
+source("R/signed_le.R")
 source("R/analysis_2d.R")
 
 args <- commandArgs(trailingOnly = TRUE)
@@ -37,7 +36,7 @@ opt_values <- function(flag) {
   taken <- rest[cumsum(startsWith(rest, "--")) == 0]
   taken
 }
-STEPS <- c("period", "decomposition", "2d")
+STEPS <- c("period", "signed", "2d")
 only <- opt_values("--only")
 skip <- opt_values("--skip")
 wanted <- if (is.null(only)) STEPS else intersect(STEPS, only)
@@ -46,7 +45,6 @@ wanted <- setdiff(wanted, skip)
 YEARS       <- c(1990, 2020)
 TREND_YEARS <- c(1990, 2019)
 CAL_MAX_AGE <- 100
-N_LEVELS    <- 1000            # quantile levels for the W2 decomposition
 
 
 # ==========================================================================
@@ -189,78 +187,13 @@ run_period <- function() {
 
 
 # ==========================================================================
-# 2  The two decompositions
-# ==========================================================================
-
-run_decomposition <- function() {
-  rule("decomposition   (decomposition.R, W1 split by functions_reference.R)")
-  cat("Loading period life tables ...\n")
-  tables <- load_period_lifetables()
-  tables <- tables[!(Country %in% REDUNDANT_POPULATIONS)]
-  wanted_years <- sort(unique(c(unlist(DEFAULT_PERIODS), DEFAULT_YEARS,
-                                DEFAULT_SEX_YEARS)))
-  ## "Both sexes" would add a third, largely redundant series to every panel.
-  tables <- tables[Year %in% wanted_years & Sex %in% c("Women", "Men")]
-  sm <- survivorship_matrix(tables)
-  cat(sprintf("  %s life tables, %d populations, years %s\n",
-              format(nrow(sm$index), big.mark = ","),
-              length(unique(sm$index$Country)),
-              paste(sort(unique(sm$index$Year)), collapse = " ")))
-
-  cat("\n[1] Within a country, across a period\n")
-  within <- decomp_within_country(sm$index, sm$ages, sm$lx, DEFAULT_PERIODS, N_LEVELS)
-  fwrite(within, file.path(RESULTS, "decomposition_within_country.csv"))
-  cat(sprintf("  %s comparisons -> results/decomposition_within_country.csv\n",
-              format(nrow(within), big.mark = ",")))
-
-  cat("\n[2] Between countries, same year\n")
-  between <- decomp_between_countries(sm$index, sm$ages, sm$lx, DEFAULT_YEARS, N_LEVELS)
-  fwrite(between, file.path(RESULTS, "decomposition_between_countries.csv"))
-  cat(sprintf("  %s comparisons -> results/decomposition_between_countries.csv\n",
-              format(nrow(between), big.mark = ",")))
-
-  cat("\n[3] Women against men\n")
-  sexes <- decomp_sex_gap(sm$index, sm$ages, sm$lx, DEFAULT_SEX_YEARS, N_LEVELS)
-  fwrite(sexes, file.path(RESULTS, "decomposition_sex_gap.csv"))
-  cat(sprintf("  %s comparisons -> results/decomposition_sex_gap.csv\n",
-              format(nrow(sexes), big.mark = ",")))
-
-  cat("\n[4] Mean contributions\n")
-  summary <- rbindlist(list(
-    share_summary(within, c("Period", "Sex"))[, comparison := "within country over time"],
-    share_summary(between, c("Year", "Sex"))[, comparison := "between countries"],
-    share_summary(sexes, "Year")[, comparison := "women vs men"]),
-    fill = TRUE)
-  lead <- intersect(c("comparison", "Period", "Year", "Sex"), names(summary))
-  setcolorder(summary, c(lead, setdiff(names(summary), lead)))
-  fwrite(summary, file.path(RESULTS, "decomposition_summary.csv"))
-  cat("  -> results/decomposition_summary.csv\n\n")
-  show <- intersect(c("comparison", "Period", "Year", "Sex", "n_pairs", "mean_W1",
-                      "share_shift_pct", "share_dispersion_pct",
-                      "mean_W2_squared", "share_location_pct", "share_size_pct",
-                      "share_shape_pct"), names(summary))
-  print(summary[, ..show], digits = 4)
-
-  cat("\n[5] Checking both decompositions reproduce their distance\n")
-  checks <- decomposition_identity_check(list(
-    "within country over time" = within,
-    "between countries" = between,
-    "women vs men" = sexes))
-  fwrite(checks, file.path(RESULTS, "decomposition_identity_check.csv"))
-  print(checks, digits = 3)
-  cat("  -> results/decomposition_identity_check.csv\n")
-  invisible(NULL)
-}
-
-
-# ==========================================================================
 # Driver
 # ==========================================================================
 
 t_start <- Sys.time()
 for (step in wanted) {
   if (step == "period") run_period()
-  else if (step == "decomposition") run_decomposition()
+  else if (step == "signed") run_signed()
   else if (step == "2d") run_2d()
 }
 

@@ -1,0 +1,29 @@
+# credentials
+.env
+
+# inputs (HMD data must not be redistributed) and computed tables
+data/
+results/
+R_version/results/
+
+# Python
+.venv/
+__pycache__/
+
+# LaTeX build files
+latex/*.aux
+latex/*.bbl
+latex/*.blg
+latex/*.fdb_latexmk
+latex/*.fls
+latex/*.log
+latex/*.out
+latex/*.synctex*
+VYPR/*.aux
+VYPR/*.bbl
+VYPR/*.blg
+VYPR/*.fdb_latexmk
+VYPR/*.fls
+VYPR/*.log
+VYPR/*.out
+VYPR/*.synctex*

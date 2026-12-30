@@ -1,4 +1,4 @@
-## Figure 6: the two-dimensional extension over age and cause of death.
+## Figure E1: the two-dimensional extension over age and cause of death.
 ##
 ## France against the United States, 2015 to 2019.  Deaths are grouped into
 ## cancer, cardiovascular disease, external causes and a residual category, and
@@ -14,13 +14,13 @@
 ## must be downloaded by hand into ../data -- see download_data.py.  If it is
 ## absent this script says so and exits without touching anything.
 ##
-##   Rscript figure6_causes.R
+##   Rscript figureE1_causes.R
 
 HCD_URL <- "https://mortality.org/Data/HCD"
-FIG6_SEXES <- c("Women", "Men")
+FIGE1_SEXES <- c("Women", "Men")
 
 
-figure6_build <- function(df, lambdas, path) {
+figureE1_build <- function(df, lambdas, path) {
   series_cols <- c("W1", sprintf("W2d_lambda%g", lambdas))
   long <- data.table::rbindlist(lapply(series_cols, function(s)
     data.table::data.table(year = df$year, sex = df$sex, value = df[[s]],
@@ -47,8 +47,8 @@ figure6_build <- function(df, lambdas, path) {
   }
 
   years <- sort(unique(df$year))
-  panels <- lapply(seq_along(FIG6_SEXES), function(i) {
-    sub <- long[sex == FIG6_SEXES[i]]
+  panels <- lapply(seq_along(FIGE1_SEXES), function(i) {
+    sub <- long[sex == FIGE1_SEXES[i]]
     p <- ggplot(sub, aes(year, value, colour = series)) +
       geom_line(linewidth = 0.7) +
       geom_point(size = 1.4) +
@@ -56,12 +56,12 @@ figure6_build <- function(df, lambdas, path) {
       scale_x_continuous(breaks = years,
                          limits = c(min(years) - 0.15, max(years) + 0.15)) +
       coord_cartesian(ylim = c(low, top)) +
-      labs(x = if (i == length(FIG6_SEXES)) "Year" else NULL,
+      labs(x = if (i == length(FIGE1_SEXES)) "Year" else NULL,
            y = "Distance (years)") +
       theme_pub() +
       theme(legend.position = "none") +
-      panel_title(c("a", "b")[i], FIG6_SEXES[i])
-    if (i == length(FIG6_SEXES))
+      panel_title(c("a", "b")[i], FIGE1_SEXES[i])
+    if (i == length(FIGE1_SEXES))
       p <- p + theme(legend.position = "inside",
                      legend.position.inside = c(0.02, 0.98),
                      legend.justification = c(0, 1)) +
@@ -69,12 +69,12 @@ figure6_build <- function(df, lambdas, path) {
     p
   })
   save_fig(patchwork::wrap_plots(panels, ncol = 1), path,
-           width = 9.0, height = 3.5 * length(FIG6_SEXES))
+           width = 9.0, height = 3.5 * length(FIGE1_SEXES))
 }
 
 
-figure6_main <- function() {
-  rule("FIGURE 6  age and cause of death, France against the USA")
+figureE1_main <- function() {
+  rule("FIGURE E1  age and cause of death, France against the USA")
   path <- file.path(RESULTS, "2d_pairs_all_cause.csv")
   if (!file.exists(path)) {
     cat("  The two-dimensional results are missing, which normally means\n")
@@ -93,14 +93,14 @@ figure6_main <- function() {
   ## cause-of-death mix differs more, relative to the difference in age at
   ## death.
   top <- lambdas[length(lambdas)]
-  for (this_sex in FIG6_SEXES) {
+  for (this_sex in FIGE1_SEXES) {
     sub <- df[df$sex == this_sex]
     if (!nrow(sub)) next
     one <- mean(sub$W1); two <- mean(sub[[sprintf("W2d_lambda%g", top)]])
     cat(sprintf("  %-6s mean 1D %.3f y   mean 2D (lambda=%g) %.3f y   increment %+.3f y (%+.1f%%)\n",
                 this_sex, one, top, two, two - one, 100 * (two / one - 1)))
   }
-  figure6_build(df[df$sex %in% FIG6_SEXES], lambdas,
-                file.path(FIGURES, "figure6_causes.png"))
+  figureE1_build(df[df$sex %in% FIGE1_SEXES], lambdas,
+                file.path(FIGURES, "figureE1_causes.png"))
   invisible(0)
 }

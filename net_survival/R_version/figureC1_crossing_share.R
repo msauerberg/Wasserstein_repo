@@ -1,12 +1,10 @@
-## Appendix: the framework comparison, its figure, and Table A1.
+## The framework comparison: Figure C1 and Table C1.
 ##
-##  * Figure A1 -- share of comparisons with at least one crossing, by year and
+##  * Figure C1 -- share of comparisons with at least one crossing, by year and
 ##                 framework;
-##  * Table A1  -- the three frameworks on the cross-country pairs.
+##  * Table C1  -- the three frameworks on the cross-country pairs.
 ##
-## That is the whole appendix of the manuscript.
-##
-##   Rscript appendix.R
+##   Rscript make_all_figures.R --only 5
 
 ## The curve each framework is compared on, and the colour it is drawn in.
 FRAMEWORKS <- list(
@@ -31,10 +29,10 @@ load_frameworks <- function() {
 
 
 # --------------------------------------------------------------------------
-# Figure A1
+# Figure C1
 # --------------------------------------------------------------------------
 
-figure_a1 <- function(frames, path) {
+figureC1_build <- function(frames, path) {
   colours <- stats::setNames(vapply(FRAMEWORKS, function(f) f$colour, character(1)),
                              names(FRAMEWORKS))
   panels <- lapply(seq_along(c("", "_30")), function(i) {
@@ -72,8 +70,8 @@ APPENDIX_COLS <- c("n_pairs", "pct_with_crossing", "pct_multiple_crossings",
                    "mean_reversal_share", "mean_advantage_regimes", "pearson_r",
                    "pct_gap_off_by_over_1y")
 
-table_a1 <- function() {
-  rule("TABLE A1  the three frameworks, cross-country pairs")
+table4 <- function() {
+  rule("TABLE C1  the three frameworks, cross-country pairs")
   t <- result("period_framework_summary.csv")
   show <- c("framework", "start_age", APPENDIX_COLS)
   print(t[, ..show], digits = 5)
@@ -81,10 +79,10 @@ table_a1 <- function() {
 }
 
 
-appendix_main <- function() {
+figureC1_main <- function() {
   frames <- load_frameworks()
-  rule("FIGURE A1  crossing share by year and framework")
-  figure_a1(frames, file.path(FIGURES, "figureA1_crossing_share.png"))
-  table_a1()
+  rule("FIGURE C1  crossing share by year and framework")
+  figureC1_build(frames, file.path(FIGURES, "figureC1_crossing_share.png"))
+  table4()
   invisible(0)
 }

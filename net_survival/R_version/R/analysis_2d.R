@@ -1,6 +1,6 @@
 ## Two-dimensional Wasserstein analysis: age *and* cause of death.
 ##
-## The R counterpart of lib/analysis_2d.py.  The one-dimensional distance
+## The R counterpart of src/analysis_2d.py.  The one-dimensional distance
 ## treats every death as a point on the age axis, so two populations can have
 ## identical age-at-death distributions and still differ completely in what
 ## people die of.  This puts the deaths on a two-dimensional grid of
@@ -36,9 +36,9 @@ CAUSE_GROUPS <- c(S002 = "Cancer", S007 = "CVD", S008 = "CVD", S009 = "CVD",
                   S016 = "External")
 CAUSE_ORDER <- c("Cancer", "CVD", "External", "Rest")
 
-SEX_NAMES <- c("1" = "Men", "2" = "Women")
+SEX_NAMES <- c("1" = "Men", "2" = "Women", "3" = "Both")
 
-## HCD sex codes 1 and 2 are men and women; anything else (3 is both sexes)
+## HCD sex codes; anything else
 ## keeps its own code as a label, as the Python version does.
 sex_name <- function(code) {
   code <- as.character(code)
@@ -341,7 +341,7 @@ run_2d <- function(years = YEARS_2D, lambdas = LAMBDAS) {
     cat("  The cause-of-death files are missing from ../data.\n")
     cat("  They have no download API: get them by hand from\n")
     cat("  https://mortality.org/Data/HCD  and put the CSV files in ../data.\n")
-    cat("  Everything except Figure 6 reproduces without them.\n")
+    cat("  Everything except Figure E1 reproduces without them.\n")
     return(invisible(1))
   }
 

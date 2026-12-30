@@ -1,73 +1,65 @@
-## 1. Install
+# The Wasserstein Distance for Mortality Comparisons
 
-Python 3.11 or newer.
+Code and manuscript for *The Wasserstein Distance for Mortality Comparisons:
+Absolute versus Net Differences in Survival* (Markus Sauerberg).
 
-```bash
-pip install -r requirements.txt
-```
+The paper is [latex/wasserstein_mortality.tex](latex/wasserstein_mortality.tex).
+Every number and figure in it comes from the scripts below.
 
-## 2. Data
+## Reproduce the paper
 
-**Human Mortality Database.** An account is needed — register at
-<https://www.mortality.org>. Put the credentials in a file called `.env` beside
-these scripts, that is next to `download_data.py`:
-
-```
-MY_USERNAME=you@example.org
-MY_PASSWORD=your-password
-```
+Requires [uv](https://docs.astral.sh/uv/) and a free account at the
+[Human Mortality Database](https://www.mortality.org).
 
 ```bash
-python download_data.py            # about 260 MB, cached under data/_raw
+uv sync                                     # 1. install the Python packages
+cp .env.example .env                        # 2. enter your HMD login in .env
+uv run python scripts/download_data.py      #    download, about 60 MB compressed
+uv run python scripts/compute_results.py    # 3. results/*.csv, about 2 minutes
+uv run python scripts/make_all_figures.py   # 4. latex/figures_final/*.png
+uv run python scripts/check_numbers.py      # 5. compare the paper with results/
+cd latex && latexmk -pdf wasserstein_mortality.tex
 ```
 
+Step 5 reads the numbers out of the `.tex` file and exits with an error if one of
+them does not match the results.
 
-**Cause-of-death data** (Figure 6 only) have no download API and their own
-registration. Fetch them by hand:
+**Cause-of-death data** (Appendix E) have no download API. Get the
+files for France and the United States by hand from
+<https://mortality.org/Data/HCD> and put them in `data/`:
+`FRATNP_d_short_idr.csv`, `FRATNP_e.csv`, `USA_d_short_idr.csv`, `USA_e.csv`.
 
-1. Register and log in at <https://mortality.org/Data/HCD>
-2. Download the cause-of-death files for **France** and the **United States**
-3. Put the CSV files in `data/`
+The HMD is revised regularly. A new download can change the last digits; step 5
+shows which numbers are affected.
 
-Everything except Figure 6 reproduces without them; `figure6_causes.py` says so
-and exits cleanly if they are absent.
+## Contents
 
-## 3. Compute
+| Path | Contents |
+|---|---|
+| `src/lifetable.py` | Life tables, crossings, $W_1$, $\Lambda$, $\Psi$ |
+| `src/signed_le.py` | Sign-weighted life expectancy: exact decomposition of $W_1$ and $\Delta e_0$ by age and cause; signed life disparity |
+| `src/analysis_1d_period.py` | Crossings and the three population models |
+| `src/analysis_signed_le.py` | Decompositions of country pairs, by age and by cause of death; signed life disparity |
+| `src/analysis_2d.py` | Two-dimensional distance over age and cause of death |
+| `src/hmd_download.py` | HMD download and loaders |
+| `scripts/` | Entry points and one script per figure |
+| `R_version/` | Independent replication in R, see its [README](R_version/README.md) |
+| `latex/` | Manuscript, bibliography, figures |
+| `VYPR/` | Submission to the Vienna Yearbook of Population Research: anonymised manuscript, supplementary material, cover page. Edited separately from `latex/`; its figures are drawn by `scripts/make_vypr_figures.py`. Compile `manuscript.tex` before `supplementary_material.tex` |
+| `data/`, `results/` | Inputs and computed tables, not under version control |
 
-```bash
-python compute_results.py          # about 20 minutes
-```
+`python src/lifetable.py` and `python src/signed_le.py` run the self-tests.
 
+## Where each result comes from
 
-## 4. Figures and tables
-
-```bash
-python make_all_figures.py
-```
-
-## 5. Check the numbers
-
-```bash
-python check_numbers.py
-```
-
-Compares 75 numbers quoted in the manuscript against `results/`, prints one line
-per claim, and exits non-zero if any disagree. On a correct replication it ends
-with
-
-```
-75 claims checked, 0 disagree (tolerance 0.051)
-```
-
-## 6. The R replication
-
-`R_version/` holds an independent implementation of the whole analysis in R. It
-reads the same `data/` this downloader fills, writes its own `R_version/results`
-and `R_version/figures`:
-
-```bash
-cd R_version
-Rscript compute_results.R          # about 50 seconds
-Rscript make_all_figures.R
-```
-
+| In the paper | Computed by | Drawn or printed by |
+|---|---|---|
+| Figure 1 | `src/lifetable.py` | `figure1_mechanism.py` |
+| Table 3 | `src/lifetable.py` | `check_numbers.py --verbose` |
+| Tables 1 and 2, Figures 2 and 3 | `src/analysis_1d_period.py` | `figure2_crossing_profile.py`, `figure3_penalty.py` |
+| Table 4, Figure 4 | `src/analysis_signed_le.py` | `figure4_signed_le.py` |
+| Table 5 | `src/analysis_signed_le.py` | `check_numbers.py --verbose` |
+| Table C1, Figure C1 | `src/analysis_1d_period.py` | `figureC1_crossing_share.py` |
+| Figure D1 | `src/lifetable.py` | `figureD1_other_measures.py` |
+| Figure E1 | `src/analysis_2d.py` | `figureE1_causes.py` |
+| Table E1 | `src/analysis_signed_le.py` | |

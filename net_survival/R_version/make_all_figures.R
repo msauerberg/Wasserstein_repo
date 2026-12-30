@@ -9,7 +9,7 @@
 ## Run from the R_version directory:
 ##
 ##   Rscript make_all_figures.R
-##   Rscript make_all_figures.R --only 2 A     # Figure 2 and the appendix
+##   Rscript make_all_figures.R --only 4 C1
 
 suppressPackageStartupMessages({
   library(data.table)
@@ -25,14 +25,15 @@ source("R/pubstyle.R")
 source("figure1_mechanism.R")
 source("figure2_crossing_profile.R")
 source("figure3_penalty.R")
-source("figure4_other_measures.R")
-source("figure5_decompositions.R")
-source("figure6_causes.R")
-source("appendix.R")
+source("figureD1_other_measures.R")
+source("R/signed_le.R")
+source("figureC1_crossing_share.R")
+source("figure4_signed_le.R")
+source("figureE1_causes.R")
 
 SCRIPTS <- list("1" = figure1_main, "2" = figure2_main, "3" = figure3_main,
-                "4" = figure4_main, "5" = figure5_main, "6" = figure6_main,
-                "A" = appendix_main)
+                "4" = figure4_main, "C1" = figureC1_main,
+                "D1" = figureD1_main, "E1" = figureE1_main)
 
 args <- commandArgs(trailingOnly = TRUE)
 only <- NULL
